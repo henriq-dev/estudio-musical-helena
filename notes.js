@@ -46,7 +46,23 @@
     return octaveC;
   }
 
-  const api = { MIN, MAX, fromName, name, flatName, fullName, color, register, isAccidental, isValid, whitesFrom, windowFor };
+  /* Quando o pedacinho não cabe em 8 teclas, divide em trechos que cabem
+   * e devolve onde começa o teclado para a nota da posição "pos". */
+  function windowAt(midis, pos) {
+    const fits = (list) => {
+      const whites = whitesFrom(windowFor(list));
+      return Math.min(...list) >= whites[0] && Math.max(...list) <= whites[7];
+    };
+    let from = 0;
+    for (let i = 1; i < midis.length; i++) {
+      if (fits(midis.slice(from, i + 1))) continue;
+      if (pos < i) return windowFor(midis.slice(from, i));
+      from = i;
+    }
+    return windowFor(midis.slice(from));
+  }
+
+  const api = { windowAt, MIN, MAX, fromName, name, flatName, fullName, color, register, isAccidental, isValid, whitesFrom, windowFor };
   root.Notes = api;
   if (typeof module !== "undefined") module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

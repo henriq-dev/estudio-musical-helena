@@ -1,7 +1,7 @@
 /* Service worker: o jogo abre e toca sem internet.
  * Ao publicar uma versão nova, aumente o número de VERSION. */
 const PREFIX = "estudio-helena-";
-const CACHE = PREFIX + "v6";
+const CACHE = PREFIX + "v8";
 const CORE = [
   "./", "index.html", "style.css", "notes.js", "songs.js", "storage.js", "audio.js", "backing.js",
   "script.js", "pwa.js", "manifest.webmanifest", "img/capa.png",

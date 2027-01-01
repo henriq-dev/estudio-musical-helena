@@ -9,6 +9,7 @@
     done: "helena-musiquinhas",
     legacy: "helena-musicas-novas", // formato antigo: nunca é alterado nem apagado
     songs: "helena-musicas-v2",
+    imported: "helena-importadas", // ids já trazidos do formato anterior
   };
   const OLD_SCALE = [60, 62, 64, 65, 67, 69, 71, 72]; // posição 0–7 -> MIDI
   const DEFAULTS = { voice: true, volume: 80, speed: 1, countIn: false, backing: false, classic: false };
@@ -66,13 +67,22 @@
     );
   }
 
-  /* Converte uma música antiga [posição, tempos] para [MIDI, tempos] */
+  /* Converte uma música guardada na chave anterior para o formato atual.
+   * Sem "v": versão original [posição 0–7, tempos].
+   * v: 2 (outra evolução do jogo): [MIDI, tempos], com -1 = pausa. */
   function migrate(s) {
     if (!isObject(s) || !Array.isArray(s.parts)) return s;
+    const pitch = (m) => {
+      if (s.v !== 2) return OLD_SCALE[m];
+      if (m === -1) return null;
+      // âncora: nota fora do nosso teclado muda de oitava em vez de sumir
+      return m < Notes.MIN ? m + 12 : m > Notes.MAX ? m - 12 : m;
+    };
     const parts = s.parts.map((p) =>
-      Array.isArray(p) ? p.map((n) => (Array.isArray(n) ? [OLD_SCALE[n[0]], n[1]] : n)) : p
+      Array.isArray(p) ? p.map((n) => (Array.isArray(n) ? [pitch(n[0]), n[1]] : n)) : p
     );
-    return { ...s, parts };
+    const { v, ...rest } = s;
+    return { ...rest, parts };
   }
 
   function customSongs() {
@@ -84,9 +94,23 @@
       } catch (e) { /* sem armazenamento */ }
       list = undefined;
     }
-    if (list === undefined) {
-      const old = read(KEYS.legacy);
-      list = Array.isArray(old) ? old.map(migrate) : [];
+    const first = list === undefined;
+    if (first) list = [];
+
+    const old = read(KEYS.legacy);
+    if (Array.isArray(old)) {
+      const saved = read(KEYS.imported);
+      const seen = new Set(Array.isArray(saved) ? saved : []);
+      const have = new Set(list.map((s) => s && s.id));
+      const fresh = old.filter((s) => {
+        if (!isObject(s) || seen.has(s.id) || have.has(s.id)) return false;
+        // sem a marca, as originais já tinham sido convertidas (ou apagadas) antes
+        return first || Array.isArray(saved) || s.v === 2;
+      });
+      list = list.concat(fresh.map(migrate));
+      old.forEach((s) => isObject(s) && seen.add(s.id));
+      // só marca como trazidas se a cópia foi mesmo gravada
+      if (write(KEYS.songs, list)) write(KEYS.imported, Array.from(seen));
     }
     unreadable = list.filter((s) => !validSong(s));
     return list.filter(validSong).slice(0, 60);

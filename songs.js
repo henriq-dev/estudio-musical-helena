@@ -40,6 +40,24 @@
     { id: "alegria", emoji: "😄", name: "Alegria", bpm: 112, meter: 4,
       score: `E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2 |
               E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2` },
+    { id: "rema", emoji: "🚣", name: "Rema, Rema", bpm: 96, meter: 4,
+      score: `C4 C4 C4 D4 E4:2 | E4 D4 E4 F4 G4:2 |
+              C5:.5 C5:.5 C5:.5 G4:.5 G4:.5 G4:.5 E4:.5 E4:.5 E4:.5 C4:.5 C4:.5 C4:.5 | G4 F4 E4 D4 C4:2` },
+    { id: "ponte", emoji: "🌉", name: "Ponte de Londres", bpm: 104, meter: 4,
+      score: `G4 A4 G4 F4 E4 F4 G4:2 | D4 E4 F4:2 E4 F4 G4:2 |
+              G4 A4 G4 F4 E4 F4 G4:2 | D4 G4 E4 C4:2` },
+    { id: "paozinho", emoji: "🍞", name: "Pãozinho Quente", bpm: 100, meter: 4,
+      score: `E4 D4 C4:2 E4 D4 C4:2 | C4:.5 C4:.5 C4:.5 C4:.5 D4:.5 D4:.5 D4:.5 D4:.5 | E4 D4 C4:2` },
+    // Notas conferidas em cifras publicadas (transpostas quando preciso); ritmo ajustado aqui
+    { id: "caicai", emoji: "🎈", name: "Cai Cai Balão", bpm: 104, meter: 4,
+      score: `G4 G4 F4 E4:2 G4 G4 F4 E4:2 | G4 A4 G4 F4 E4 D4:2 |
+              D4 E4 F4:2 D4 E4 F4:2 D4 E4 F4:2 | G4 A4 G4 F4 E4 D4 C4:2` },
+    { id: "peixe", emoji: "🐟", name: "Peixe Vivo", bpm: 100, meter: 4,
+      score: `E4 G4 G4 F4 F4 A4 A4 G4:2 | E4 G4 G4 F4 D4 F4 F4 E4:2 |
+              C4 C4 A3 B3 C4 B3 A3 G3:2 | C4 C4 A3 B3 C4 B3 A3 G3:2` },
+    { id: "rua", emoji: "🏡", name: "Se Essa Rua", bpm: 92, meter: 4,
+      score: `E4 E4 A4 A4 E4 C4 A3 E4 G4 F4 E4 B3:2 | E4 E4 B4 B4 G#4 E4 F4 E4 C5 B4 A4:2 |
+              E4 E4 A4 A4 A4 B4 C5 B4 A4 E4 G4 F4:2 | F4 F4 E4 B4 G#4 E4:2 | D4 C4 B3 A3:2` },
   ];
 
   /* Texto -> pedacinhos de notas. Aceita quantos espaços e quebras de linha quiser. */

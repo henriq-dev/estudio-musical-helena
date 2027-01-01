@@ -7,7 +7,19 @@
 
   // O service worker só funciona em https:// (ou localhost).
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    window.addEventListener("load", async () => {
+      const hadOld = !!navigator.serviceWorker.controller;
+      // âncora: versão nova assumiu -> recarrega só na tela inicial, nunca no meio da brincadeira
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (hadOld && !document.getElementById("intro").hidden) location.reload();
+      }, { once: true });
+      try {
+        const reg = await navigator.serviceWorker.register("sw.js");
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) reg.update().catch(() => {});
+        });
+      } catch (e) { /* sem service worker: o jogo continua online */ }
+    });
   }
   // o manifesto só é carregado em endereço web; em file:// geraria erro
   if (location.protocol !== "file:") {

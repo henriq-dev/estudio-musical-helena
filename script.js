@@ -35,9 +35,9 @@
     { id: "baile", emoji: "💃", name: "Baile" },
   ];
   const REGISTERS = [
-    { start: 48, name: "Grave" },
-    { start: 60, name: "Médio" },
-    { start: 72, name: "Agudo" },
+    { start: 48, name: "Grave", emoji: "🐭" },
+    { start: 60, name: "Médio", emoji: "🐰" },
+    { start: 72, name: "Agudo", emoji: "🦒" },
   ];
   const WHITE_KEYS = "asdfghjk";
   const BLACK_KEYS = "wertyui"; // fica logo acima da branca de mesma posição
@@ -263,7 +263,7 @@
     if (state.inst !== "bateria" && !mode.on) {
       const group = make("div", "seg", { role: "group", "aria-label": "Altura das notas" });
       REGISTERS.forEach((r, i) =>
-        group.append(chip(r.name, state.register === i, () => setRegister(i)))
+        group.append(chip(r.emoji + " " + r.name, state.register === i, () => setRegister(i)))
       );
       bar.append(group);
       if (state.inst !== "piano") {
@@ -284,7 +284,7 @@
 
   /* Trecho do teclado mostrado agora: na música, ele segue a melodia */
   const windowStart = () =>
-    mode.on ? Notes.windowFor(curSeq().map((n) => n.midi)) : REGISTERS[state.register].start;
+    mode.on ? Notes.windowAt(curSeq().map((n) => n.midi), mode.pos) : REGISTERS[state.register].start;
 
   const keyLabel = (midi, whites) =>
     Notes.name(midi) + (mode.on || state.register !== 1 ? octaveMark(midi, whites) : "");
@@ -306,7 +306,10 @@
   const accidentals = (whites) =>
     whites.slice(0, 7).map((w, i) => [w + 1, i]).filter(([m]) => Notes.isAccidental(m));
 
+  let shownStart = null; // onde começa o teclado desenhado agora
+
   function renderBoard() {
+    shownStart = state.inst === "bateria" ? null : windowStart();
     releaseAll(); // o botão pressionado vai ser recriado: solta a nota antes
     renderToolbar();
     const inst = curInstrument();
@@ -493,7 +496,8 @@
     }
     Array.from(progressEl.children).forEach((el, i) => {
       el.className = Notes.color(seq[i].midi) + (i < mode.pos ? " done" : "") + (i === mode.pos ? " cur" : "");
-      el.textContent = i === mode.pos ? "🐥" : "";
+      // âncora: a bolinha da vez mostra o nome da nota
+      el.textContent = i === mode.pos ? "🐥 " + Notes.name(seq[i].midi) : "";
     });
     const next = seq[mode.pos];
     $("progress-text").textContent =
@@ -529,7 +533,12 @@
     mode.pos++;
     mode.wrong = 0;
     renderProgress();
-    if (mode.pos < seq.length) return refreshGuide();
+    if (mode.pos < seq.length) {
+      if (windowStart() === shownStart) return refreshGuide();
+      applyGuide(null);
+      timers.part = setTimeout(renderBoard, 350); // deixa a nota soar antes de mudar
+      return;
+    }
     mode.party = true;
     applyGuide(null);
     if (mode.part < curSong().parts.length - 1) timers.part = setTimeout(partDone, 500);
@@ -642,6 +651,8 @@
             mode.part = e.part;
             renderBoard();
           }
+          mode.pos = e.pos;
+          if (windowStart() !== shownStart) renderBoard();
           mode.pos = e.pos + 1;
           renderProgress();
           applyGuide(e.midi);
@@ -762,7 +773,18 @@
       label.textContent = sg.emoji + " " + sg.name;
       const del = make("button", "toy chip", { type: "button", "aria-label": "Apagar " + sg.name });
       del.textContent = "🗑";
-      del.addEventListener("click", () => removeSong(sg));
+      // âncora: primeiro toque pergunta, segundo toque apaga
+      del.addEventListener("click", () => {
+        if (del.dataset.armed) return removeSong(sg);
+        del.dataset.armed = "1";
+        del.textContent = "Apagar mesmo?";
+        del.setAttribute("aria-label", "Confirmar apagar " + sg.name);
+        setTimeout(() => {
+          delete del.dataset.armed;
+          del.textContent = "🗑";
+          del.setAttribute("aria-label", "Apagar " + sg.name);
+        }, 4000);
+      });
       row.append(label, del);
       mine.append(row);
     });
@@ -771,7 +793,6 @@
   const persistSongs = () => saved(Store.saveSongs(songs.filter((s) => s.custom).map((s) => s.raw)));
 
   function removeSong(sg) {
-    if (!confirm("Apagar a música “" + sg.name + "”?")) return;
     songs.splice(songs.indexOf(sg), 1);
     persistSongs();
     delete mode.done[sg.id];

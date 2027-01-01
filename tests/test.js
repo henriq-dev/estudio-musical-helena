@@ -46,4 +46,34 @@ memory.set(Store.KEYS.settings, '{"speed":-4,"volume":"x"}');
 assert.strictEqual(Store.settings().speed, 1);
 assert.strictEqual(Store.settings().volume, 80);
 
+// pedacinho maior que 8 teclas: o teclado acompanha
+assert.strictEqual(Notes.windowAt([48, 50, 72, 74], 0), 48);
+assert.strictEqual(Notes.windowAt([48, 50, 72, 74], 2), 72);
+assert.strictEqual(Songs.parseScore("C4\tD4 | E4").length, 2, "tabulação e pedacinhos");
+
+// gravações da outra versão (MIDI, -1 = pausa) aparecem, mesmo já existindo a lista nova
+const other = [{ v: 2, id: "u9", name: "Outra", emoji: "🌈", bpm: 100, parts: [[[60, 1], [-1, 1], [85, 2]]] }];
+memory.clear();
+memory.set(Store.KEYS.songs, "[]");
+memory.set(Store.KEYS.legacy, JSON.stringify(other));
+assert.deepStrictEqual(Store.customSongs()[0].parts[0], [[60, 1], [null, 1], [73, 2]]);
+assert.strictEqual(Store.customSongs().length, 1, "não duplica");
+Store.saveSongs([]);
+assert.strictEqual(Store.customSongs().length, 0, "apagada não volta");
+
+// quem já usava a nossa: original apagada não volta
+memory.clear();
+memory.set(Store.KEYS.songs, "[]");
+memory.set(Store.KEYS.legacy, old);
+assert.strictEqual(Store.customSongs().length, 0);
+
+// todo arquivo guardado para uso offline existe, e nada vem de fora
+const fs = require("fs");
+const path = require("path");
+const root = path.join(__dirname, "..");
+const file = (f) => fs.readFileSync(path.join(root, f), "utf8");
+const core = file("sw.js").match(/const CORE = \[([\s\S]*?)\];/)[1].match(/"[^"]+"/g).map((s) => s.slice(1, -1));
+core.filter((f) => f !== "./").forEach((f) => assert(fs.existsSync(path.join(root, f)), "falta " + f));
+["index.html", "style.css", "script.js"].forEach((f) => assert(!/(src|href)="https?:|url\(["']?https?:/.test(file(f)), f));
+
 console.log("Todos os testes passaram.");
